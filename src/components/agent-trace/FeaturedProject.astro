@@ -48,9 +48,14 @@ const rows = ['problem', 'decision', 'today'] as const;
 </article>
 
 <style>
+  /* Each project gets its own panel so it is clear where one ends and the next begins. */
   article {
     display: grid;
-    gap: 28px;
+    gap: 32px;
+    padding: 32px;
+    border: 1px solid var(--color-border-strong);
+    border-radius: 20px;
+    background: var(--color-surface-alt);
   }
 
   article :global(img) {
@@ -59,7 +64,7 @@ const rows = ['problem', 'decision', 'today'] as const;
     aspect-ratio: 16 / 9;
     object-fit: cover;
     object-position: top;
-    border-radius: 14px;
+    border-radius: 10px;
   }
 
   .text {
@@ -143,6 +148,11 @@ const rows = ['problem', 'decision', 'today'] as const;
   }
 
   @media (max-width: 640px) {
+    article {
+      gap: 24px;
+      padding: 16px 16px 24px;
+    }
+
     .text {
       grid-template-columns: 1fr;
     }
