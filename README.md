@@ -1,6 +1,6 @@
 # Thomas Jutinico — Portfolio
 
-A recruiter-agent-styled portfolio built with [Astro](https://astro.build): the page renders as an AI agent's tool-call trace (`fetch_profile`, `list_projects`, `scan_skills`, `verify_wins`, `recommend`) walking through Thomas's profile, projects, skills and achievements.
+A recruiter-agent-styled portfolio built with [Astro](https://astro.build): the page renders as an AI agent's tool-call trace walking through Thomas's profile, projects, experience, achievements and skills, in English and Spanish.
 
 ## Project structure
 
@@ -11,7 +11,7 @@ A recruiter-agent-styled portfolio built with [Astro](https://astro.build): the 
 │   ├── assets/               # optimized images (processed by Astro)
 │   ├── components/
 │   │   └── agent-trace/      # the trace step components
-│   ├── data/                 # site content (site.ts)
+│   ├── i18n/                 # all site content (content.ts) and language switching
 │   ├── layouts/              # BaseLayout.astro (SEO, fonts, global styles)
 │   ├── pages/                # index.astro
 │   └── styles/                # global.css (design tokens)
@@ -30,4 +30,8 @@ A recruiter-agent-styled portfolio built with [Astro](https://astro.build): the 
 
 ## Deploying
 
-Set `site` in `astro.config.mjs` to your deployed URL once you have one — it powers the canonical link and Open Graph tags in `src/layouts/BaseLayout.astro`.
+`site` in `astro.config.mjs` is the public URL. It powers the canonical link and Open Graph tags in `src/layouts/BaseLayout.astro`.
+
+## Adding the CV
+
+Put the PDF in `public/` and set `site.cv` in `src/i18n/content.ts` (for example `'/cv.pdf'`). The CV button appears on its own.
