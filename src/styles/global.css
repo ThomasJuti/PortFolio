@@ -19,7 +19,8 @@
   --color-success: #7ee787;
 
   --sidebar-width: 200px;
-  --content-max: 1120px;
+  /* Grows on large monitors, where a fixed width would look lost. */
+  --content-max: clamp(1120px, 60vw, 1440px);
   --gutter: clamp(20px, 5vw, 56px);
 
   color-scheme: dark;

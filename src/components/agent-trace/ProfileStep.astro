@@ -29,8 +29,8 @@ const { site, profile, ui } = content.en;
     src={profileImage}
     alt={ui.profileAlt}
     data-i18n-attr="alt:ui.profileAlt"
-    width={220}
-    height={264}
+    width={280}
+    height={336}
     densities={[1, 2]}
     loading="eager"
     fetchpriority="high"
@@ -76,6 +76,29 @@ const { site, profile, ui } = content.en;
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
+  }
+
+  @media (min-width: 2100px) {
+    .hero {
+      grid-template-columns: minmax(0, 1fr) 280px;
+    }
+
+    .hero :global(img) {
+      width: 280px;
+      height: 336px;
+    }
+
+    h1 {
+      font-size: 104px;
+    }
+
+    .tagline {
+      font-size: 25px;
+    }
+
+    .bio {
+      font-size: 20px;
+    }
   }
 
   @media (max-width: 1100px) {

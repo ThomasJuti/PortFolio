@@ -35,6 +35,8 @@ const { site, titleSuffix, description } = content.en;
     display: grid;
     grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
     min-height: 100vh;
+    max-width: calc(var(--sidebar-width) + var(--content-max));
+    margin: 0 auto;
   }
 
   main {
@@ -46,10 +48,12 @@ const { site, titleSuffix, description } = content.en;
   @media (max-width: 900px) {
     .layout {
       display: block;
+      max-width: none;
     }
 
     main {
       padding-top: 32px;
+      max-width: none;
     }
   }
 </style>
