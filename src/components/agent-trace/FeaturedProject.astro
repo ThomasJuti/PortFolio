@@ -118,12 +118,13 @@ const rows = ['problem', 'decision', 'today'] as const;
     margin: 0;
   }
 
-  /* The second project sits beside its image, so the two do not read as copies. */
+  /* The second project puts its intro beside the image and the case notes in a
+     full-width row below, so the two do not read as copies. */
   @media (min-width: 1101px) {
     article:nth-child(2) {
       grid-template-columns: 1.35fr 1fr;
-      gap: 44px;
-      align-items: start;
+      gap: 36px 44px;
+      align-items: center;
     }
 
     article:nth-child(2) :global(img) {
@@ -131,7 +132,13 @@ const rows = ['problem', 'decision', 'today'] as const;
     }
 
     article:nth-child(2) .text {
-      grid-template-columns: 1fr;
+      display: contents;
+    }
+
+    article:nth-child(2) dl {
+      grid-column: 1 / -1;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 44px;
     }
   }
 
