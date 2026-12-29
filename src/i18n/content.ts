@@ -30,7 +30,7 @@ const shared = {
     {
       id: 'partnership',
       from: 'partner@agency ~ %',
-      order: ['pemie', 'gotom', 'lifecicle', 'gatekeeper', 'velaza'],
+      order: ['gotom', 'pemie', 'lifecicle', 'gatekeeper', 'velaza'],
     },
   ],
   steps: [
