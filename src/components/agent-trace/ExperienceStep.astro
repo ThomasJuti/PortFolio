@@ -1,0 +1,70 @@
+---
+import { content } from '../../i18n/content';
+import ToolCallHeader from './ToolCallHeader.astro';
+
+const { experience } = content.en;
+---
+
+<section id="experience" class="step" aria-labelledby="experience-heading">
+  <ToolCallHeader step="experience" />
+  <ol>
+    {
+      experience.map((item, index) => (
+        <li>
+          <p class="period" data-i18n={`experience.${index}.period`}>{item.period}</p>
+          <div>
+            <h3>{item.place}</h3>
+            <p class="role" data-i18n={`experience.${index}.role`}>{item.role}</p>
+            <p class="desc" data-i18n={`experience.${index}.description`}>{item.description}</p>
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+</section>
+
+<style>
+  ol {
+    display: grid;
+    gap: 40px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    gap: 4px 40px;
+    font: 400 16px/1.6 var(--font-sans);
+  }
+
+  h3 {
+    margin: 0;
+    font: 700 22px/1.2 var(--font-sans);
+  }
+
+  p {
+    margin: 0;
+  }
+
+  .period,
+  .desc {
+    color: var(--color-text-muted);
+  }
+
+  .role {
+    font-weight: 500;
+    margin: 2px 0 8px;
+  }
+
+  .desc {
+    max-width: 62ch;
+  }
+
+  @media (max-width: 640px) {
+    li {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

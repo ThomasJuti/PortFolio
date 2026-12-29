@@ -1,17 +1,19 @@
 ---
-import { content, defaultLang } from '../../i18n/content';
+import { content } from '../../i18n/content';
+
+const { ui } = content.en;
 ---
 
-<div class="lang-toggle" role="group" aria-label={content[defaultLang].ui.langToggleAriaLabel} data-i18n-attr="aria-label:ui.langToggleAriaLabel">
-  <button type="button" data-lang="en" aria-pressed="true">EN</button>
-  <button type="button" data-lang="es" aria-pressed="false">ES</button>
+<div class="lang-toggle" role="group" aria-label={ui.langToggle} data-i18n-attr="aria-label:ui.langToggle">
+  <button type="button" data-lang="en" lang="en" aria-label="English" aria-pressed="true">EN</button>
+  <button type="button" data-lang="es" lang="es" aria-label="Español" aria-pressed="false">ES</button>
 </div>
 
 <script>
   import { getCurrentLang, onLangChange, changeLang } from '../../i18n/client';
+  import { isLang } from '../../i18n/content';
 
-  const root = document.querySelector<HTMLElement>('.lang-toggle');
-  const buttons = root?.querySelectorAll<HTMLButtonElement>('[data-lang]') ?? [];
+  const buttons = document.querySelectorAll<HTMLButtonElement>('.lang-toggle [data-lang]');
 
   function reflect(lang: string) {
     buttons.forEach((btn) => btn.setAttribute('aria-pressed', String(btn.dataset.lang === lang)));
@@ -22,9 +24,7 @@ import { content, defaultLang } from '../../i18n/content';
 
   buttons.forEach((button) => {
     button.addEventListener('click', () => {
-      if (button.dataset.lang === 'en' || button.dataset.lang === 'es') {
-        changeLang(button.dataset.lang);
-      }
+      if (isLang(button.dataset.lang)) changeLang(button.dataset.lang);
     });
   });
 </script>
@@ -32,29 +32,27 @@ import { content, defaultLang } from '../../i18n/content';
 <style>
   .lang-toggle {
     display: inline-flex;
-    align-self: flex-start;
-    gap: 2px;
-    border: 1px solid var(--color-border);
-    border-radius: 6px;
-    padding: 2px;
   }
 
-  .lang-toggle button {
+  button {
+    min-width: 44px;
+    min-height: 44px;
+    border: 0;
+    border-radius: 6px;
     background: transparent;
-    border: none;
-    border-radius: 4px;
     color: var(--color-text-dim);
-    font: 700 9px var(--font-mono);
-    padding: 3px 6px;
+    font: 500 15px var(--font-sans);
     cursor: pointer;
   }
 
-  .lang-toggle button:hover {
+  button:hover {
     color: var(--color-text);
   }
 
-  .lang-toggle button[aria-pressed='true'] {
-    background: var(--color-accent);
-    color: var(--color-on-accent);
+  button[aria-pressed='true'] {
+    color: var(--color-text);
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 6px;
   }
 </style>

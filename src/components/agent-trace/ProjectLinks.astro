@@ -1,0 +1,43 @@
+---
+import { content } from '../../i18n/content';
+
+interface Props {
+  title: string;
+  url?: string;
+  repo?: string;
+}
+
+const { title, url, repo } = Astro.props;
+const { ui } = content.en;
+---
+
+<div class="links">
+  {
+    url && (
+      <a class="text-link" href={url} target="_blank" rel="noopener noreferrer">
+        <span data-i18n="ui.visitSite">{ui.visitSite}</span>
+        <span class="sr-only">{title}</span>
+      </a>
+    )
+  }
+  {
+    repo && (
+      <a class="text-link" href={repo} target="_blank" rel="noopener noreferrer">
+        <span data-i18n="ui.viewRepo">{ui.viewRepo}</span>
+        <span class="sr-only">{title}</span>
+      </a>
+    )
+  }
+</div>
+
+<style>
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 24px;
+  }
+
+  .text-link {
+    position: relative;
+  }
+</style>

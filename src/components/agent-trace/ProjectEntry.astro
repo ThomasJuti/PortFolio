@@ -1,154 +1,71 @@
 ---
+import { content } from '../../i18n/content';
+import ProjectLinks from './ProjectLinks.astro';
+
 interface Props {
-  index: number;
-  title: string;
-  description: string;
-  stack: string;
-  badge?: string;
-  repo?: string;
-  demo?: string;
-  layout: 'spotlight' | 'default' | 'wide';
+  id: keyof typeof content.en.projects;
 }
 
-const { index, title, description, stack, badge, repo, demo, layout } = Astro.props;
+const { id } = Astro.props;
+const meta = content.en.projectMeta.find((project) => project.id === id)!;
+const text = content.en.projects[id];
 ---
 
-<div class:list={['entry', layout]}>
-  <div class:list={['heading', { split: Boolean(badge) }]}>
-    <h3 data-i18n={`projects.${index}.title`}>{title}</h3>
-    {badge && <span class="badge" data-i18n={`projects.${index}.badge`}>{badge}</span>}
+<article data-project={id}>
+  <div>
+    <h4>{meta.title}</h4>
+    <p class="summary" data-i18n={`projects.${id}.summary`}>{text.summary}</p>
   </div>
-  <p class="desc" data-i18n={`projects.${index}.description`}>{description}</p>
-  <div class="footer">
-    <p class="stack" data-i18n={`projects.${index}.stack`}>{stack}</p>
-    <div class="links">
-      {
-        demo && (
-          <a class="demo-link" href={demo} target="_blank" rel="noopener noreferrer" data-i18n="ui.liveDemo">
-            Live demo ↗
-          </a>
-        )
-      }
-      {
-        repo && (
-          <a class="repo-link" href={repo} target="_blank" rel="noopener noreferrer" data-i18n="ui.viewRepo">
-            View repo ↗
-          </a>
-        )
-      }
-    </div>
+  <div>
+    <p class="desc" data-i18n={`projects.${id}.description`}>{text.description}</p>
+    <p class="stack">{meta.stack}</p>
   </div>
-</div>
+  <ProjectLinks title={meta.title} url={meta.url} repo={meta.repo} />
+</article>
 
 <style>
-  .entry {
-    display: flex;
-    flex-direction: column;
-    border-radius: 12px;
-    padding: 24px 28px;
-    background: var(--color-surface);
+  article {
+    display: grid;
+    grid-template-columns: 1fr 1.5fr 120px;
+    gap: 8px 40px;
+    padding: 24px 0;
+    border-top: 1px solid var(--color-border-strong);
   }
 
-  .entry.spotlight {
-    grid-column: 1 / -1;
-    border: 1px solid var(--color-accent);
-    border-radius: 14px;
-    padding: 28px 32px;
-    background: var(--color-surface-gradient);
+  h4 {
+    margin: 0 0 4px;
+    font: 700 19px var(--font-sans);
   }
 
-  .entry.wide {
-    grid-column: 1 / -1;
-  }
-
-  .entry.default,
-  .entry.wide {
-    border: 1px solid var(--color-border);
-    transition: border-color 0.2s;
-  }
-
-  .entry.default:hover,
-  .entry.wide:hover {
-    border-color: var(--color-accent);
-  }
-
-  .heading {
-    margin-bottom: 8px;
-  }
-
-  .heading.split {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 16px;
-    flex-wrap: wrap;
-    margin-bottom: 10px;
-  }
-
-  h3 {
+  p {
     margin: 0;
-    font: 700 18px var(--font-sans);
   }
 
-  .spotlight h3 {
-    font-size: 24px;
-  }
-
-  .badge {
-    background: var(--color-accent);
-    color: var(--color-on-accent);
-    font: 700 11px var(--font-mono);
-    padding: 4px 10px;
-    border-radius: 4px;
-    white-space: nowrap;
-  }
-
+  .summary,
   .desc {
-    margin: 0 0 12px;
-    font: 400 14px/1.65 var(--font-sans);
+    font: 400 16px/1.55 var(--font-sans);
     color: var(--color-text-muted);
   }
 
-  .spotlight .desc,
-  .wide .desc {
-    font-size: 15px;
-    line-height: 1.7;
-    max-width: 640px;
-  }
-
-  .footer {
-    margin-top: auto;
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 12px;
-    flex-wrap: wrap;
-  }
-
   .stack {
-    margin: 0;
-    font-size: 12px;
+    margin-top: 10px;
+    font-size: 13px;
+    line-height: 1.6;
     color: var(--color-text-dim);
   }
 
-  .links {
-    display: flex;
-    gap: 16px;
+  article :global(.links) {
+    align-content: start;
+    margin-top: -10px;
   }
 
-  .repo-link,
-  .demo-link {
-    font: 500 12px var(--font-mono);
-    color: var(--color-text-dim);
-    white-space: nowrap;
-  }
+  @media (max-width: 1100px) {
+    article {
+      grid-template-columns: 1fr;
+    }
 
-  .repo-link:hover,
-  .demo-link:hover {
-    color: var(--color-accent);
-  }
-
-  .demo-link {
-    color: var(--color-accent);
+    article :global(.links) {
+      margin-top: 0;
+    }
   }
 </style>

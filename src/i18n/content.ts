@@ -1,77 +1,86 @@
 export type Lang = 'en' | 'es';
 
-export const languages: Record<Lang, string> = {
-  en: 'EN',
-  es: 'ES',
-};
-
 export const defaultLang: Lang = 'en';
 
-// Tokens that render as fake API/CLI output (badges, `//` comments read as
-// terminal chrome, endpoint paths, function-call notation) stay identical in
-// both languages on purpose — translating them would break the "agent trace"
-// conceit the whole page is built on. Only reader-facing prose is bilingual.
+// Text that renders as fake API output (function calls, statuses, endpoint
+// paths) stays identical in both languages on purpose: translating it would
+// break the "agent trace" idea. Only reader-facing prose is bilingual.
 const shared = {
   site: {
     name: 'Thomas Jutinico',
     email: 'thomasjuti1210@gmail.com',
     github: 'https://github.com/ThomasJuti',
     linkedin: 'https://www.linkedin.com/in/thomasjutinico/',
+    // Put the PDF in public/ and set its path here (e.g. '/cv.pdf') to show the CV button.
+    cv: undefined as string | undefined,
   },
-  agent: {
-    name: 'match-copilot',
-    session: {
-      region: 'LATAM',
-      status: 'match found',
-    },
-  },
-  toolCalls: {
-    tool: 'TOOL CALL',
-    final: 'FINAL ANSWER',
-  },
-  traceSteps: [
-    { id: 'step1', label: '01 → fetch_profile()' },
-    { id: 'step2', label: '02 → list_projects()' },
-    { id: 'step3', label: '03 → scan_skills()' },
-    { id: 'step4', label: '04 → verify_wins()' },
-    { id: 'step5', label: '05 → recommend()' },
-  ],
+  agent: { name: 'match-copilot' },
+  // `order` sorts the projects for each reader. The two featured ones always go first.
   audienceMeta: [
-    { id: 'recruiter', from: 'recruiter@company ~ %', task: 'find_dev', filters: 'ai_agents' },
-    { id: 'startup', from: 'founder@startup ~ %', task: 'find_cofounder', filters: '0_to_1' },
-    { id: 'partnership', from: 'partner@agency ~ %', task: 'find_partner', filters: 'contract' },
-  ],
-  calls: {
-    profile: 'fetch_profile("thomas-jutinico")',
-    profileStatus: '200 OK',
-    projectsSpotlight: 'list_projects(sort="impact")',
-    projectsSpotlightStatus: '6 results',
-    skills: 'scan_skills(depth="production")',
-    skillsStatus: 'verified in prod',
-    wins: 'verify_wins()',
-    winsStatus: '3 verified',
-    recommend: 'recommend()',
-  },
-  skillGroups: [
-    { key: 'languages', items: ['TypeScript', 'JavaScript', 'Python', 'Java', 'C#'] },
-    { key: 'frontend', items: ['React', 'Angular'] },
-    { key: 'backend', items: ['Express', 'NestJS', 'Spring Boot', 'WebSockets', 'REST'] },
     {
-      key: 'cloud_data',
-      items: [
-        'AWS Lambda',
-        'AWS ECS/RDS',
-        'Terraform',
-        'PostgreSQL',
-        'MySQL',
-        'Docker',
-        'Kubernetes',
-        'CI/CD',
-      ],
+      id: 'recruiter',
+      from: 'recruiter@company ~ %',
+      order: ['gotom', 'pemie', 'lifecicle', 'gatekeeper', 'velaza'],
     },
     {
-      key: 'ai',
-      items: ['LLM APIs', 'AI voice agents', 'web scraping + scoring', 'AI-assisted PR review'],
+      id: 'startup',
+      from: 'founder@startup ~ %',
+      order: ['gotom', 'pemie', 'velaza', 'lifecicle', 'gatekeeper'],
+    },
+    {
+      id: 'partnership',
+      from: 'partner@agency ~ %',
+      order: ['pemie', 'gotom', 'lifecicle', 'gatekeeper', 'velaza'],
+    },
+  ],
+  steps: [
+    { id: 'profile', call: 'fetch_profile()' },
+    { id: 'projects', call: 'list_projects()', status: '5 results' },
+    { id: 'experience', call: 'get_experience()', status: '3 results' },
+    { id: 'wins', call: 'verify_wins()', status: '2 verified' },
+    { id: 'skills', call: 'scan_skills(source="work")', status: 'linked to work' },
+    { id: 'contact', call: 'recommend()' },
+  ],
+  projectMeta: [
+    {
+      id: 'gotom',
+      featured: true,
+      title: 'GoTom',
+      stack: 'python · react · llm apis · web scraping · rest',
+      url: 'https://gotom.app' as string | undefined,
+      repo: undefined as string | undefined,
+    },
+    {
+      id: 'pemie',
+      featured: true,
+      title: 'Pemie',
+      stack: 'typescript · mcp · ai agents',
+      url: 'https://pemieai.vercel.app' as string | undefined,
+      repo: undefined as string | undefined,
+    },
+    {
+      id: 'lifecicle',
+      featured: false,
+      title: 'LifeCicleApp',
+      stack: 'spring boot · react · aws · terraform · gemini',
+      url: undefined as string | undefined,
+      repo: 'https://github.com/ThomasJuti/AppLifeCicle' as string | undefined,
+    },
+    {
+      id: 'gatekeeper',
+      featured: false,
+      title: 'Gatekeeper',
+      stack: 'spring boot · react · aws · mysql',
+      url: undefined as string | undefined,
+      repo: 'https://github.com/ThomasJuti/Gatekeeper-BdB' as string | undefined,
+    },
+    {
+      id: 'velaza',
+      featured: false,
+      title: 'Velaza',
+      stack: 'html · css · js',
+      url: 'https://landing-velaza.vercel.app' as string | undefined,
+      repo: 'https://github.com/ThomasJuti/LandingVelaza' as string | undefined,
     },
   ],
   rawDataEndpoint: 'GET /api/site-data',
@@ -80,342 +89,341 @@ const shared = {
 export const content = {
   en: {
     ...shared,
-    titleSuffix: '— Fullstack Developer',
+    titleSuffix: '— Fullstack Developer & AI Agent Builder',
     description:
-      'An AI recruiter agent traces its own reasoning to recommend Thomas Jutinico: fullstack developer, systems engineering student, and LATAM hackathon winner.',
+      'Thomas Jutinico is a fullstack developer at Banco de Bogotá and co-founder of GoTom, an AI sales rep for B2B teams. Based in Bogotá, Colombia.',
     ui: {
       skipToContent: 'Skip to content',
-      viewingAsAriaLabel: 'Viewing as',
-      commentViewingAs: '// viewing as',
-      commentSession: '// session',
-      commentTraceSteps: '// trace steps',
-      commentRawDataHint: '// press ` for raw data',
-      sessionTask: 'task:',
-      sessionFilters: 'filters:',
-      sessionRegion: 'region:',
-      sessionStatus: 'status:',
-      traceStepsAriaLabel: 'Trace steps',
-      sectionsReadAriaLabel: 'Sections read',
-      contextLabel: 'context',
-      nowViewingAs: (label: string) => `Now viewing as: ${label}`,
-      profileAlt: (name: string) => `Portrait of ${name}`,
-      projectsHeading: 'Projects',
-      liveDemo: 'Live demo ↗',
-      viewRepo: 'View repo ↗',
-      skillsHeading: 'Skills',
-      achievementsHeading: 'Achievements',
-      github: 'GitHub ↗',
-      linkedin: 'LinkedIn ↗',
+      langToggle: 'Language',
+      navLabel: 'Sections',
+      contextLabel: 'read',
+      progressLabel: 'Sections read',
+      rawData: 'View raw data',
+      closeRawData: 'Close raw data',
+      viewingAs: 'Who is reading?',
+      viewingAsHint: 'Projects and recommendation adapt to your answer.',
+      nowViewingAs: 'Now viewing as:',
+      profileAlt: 'Portrait of Thomas Jutinico',
+      emailMe: 'Email me',
+      downloadCv: 'Download CV',
+      visitSite: 'Visit site ↗',
+      viewRepo: 'View code ↗',
+      moreProjects: 'More projects',
       copy: 'Copy',
       copied: 'Copied',
-      copyEmailAriaLabel: (email: string) => `Copy email address ${email}`,
-      rawDataAriaLabel: 'Raw site data',
-      closeRawDataAriaLabel: 'Close raw data panel',
-      finePrint: (year: number) =>
-        `© ${year} thomas jutinico · this portfolio is itself an agent trace 🤖`,
-      langToggleAriaLabel: 'Switch language',
-      plainLabels: {
-        loadingProfile: 'loading profile',
-        sortingProjects: 'sorting projects by impact',
-        checkingSkills: 'checking skills used in real production code',
-        confirmingWins: 'confirming actual wins, not claims',
-        makingCall: 'making the call',
-      },
+      copyEmail: 'Copy email address',
+      builtWith: 'Built with Astro.',
+    },
+    stepLabels: {
+      profile: 'Profile',
+      projects: 'Projects',
+      experience: 'Experience',
+      wins: 'Achievements',
+      skills: 'Skills',
+      contact: 'Contact',
     },
     profile: {
-      tagline: 'fullstack developer · AI agent builder · bogotá, co',
-      bio: "Systems engineering student (8th semester, U. Libre) who goes looking for the hard technical problems: hexagonal architecture on AWS, infrastructure as code, and AI-assisted PR review pipelines. Currently shipping internal banking apps at Banco de Bogotá, plus a LATAM hackathon win with an AI voice-agent platform.",
+      tagline: 'Fullstack developer and AI agent builder in Bogotá, Colombia',
+      bio: 'I build internal banking apps at Banco de Bogotá and I am co-founder of GoTom, an AI sales rep that started as a winning hackathon project.',
     },
-    projects: [
-      {
-        layout: 'spotlight',
-        badge: '🏆 1st place · GTM Hackathon LATAM',
-        title: 'GoTom — AI Sales Prospecting',
+    caseLabels: { problem: 'Problem', decision: 'Key decision', today: 'Today' },
+    projects: {
+      gotom: {
+        summary: 'An AI sales rep for B2B teams',
+        role: 'Co-founder',
         description:
-          'Scrapes public business data, scores leads by conversion likelihood, and trains sales teams with an AI voice agent that throws realistic objections. Team of 4, 1st across LATAM.',
-        stack: 'python · react · llm apis · web scraping · rest',
-        repo: undefined as string | undefined,
-        demo: undefined as string | undefined,
+          'Tom finds companies and decision makers, writes to them by email and LinkedIn, follows up, and takes each lead to a meeting and a proposal.',
+        problem: 'Teams busy building a product have little time left to find and follow up with customers.',
+        decision: 'Tom drafts the messages, but a person approves them before they go out.',
+        today:
+          'Live at gotom.app with a free trial. It began as the project that won the GTM Hackathon LATAM, built by a team of four.',
+        imageAlt: 'GoTom home page, in Spanish: “You build. Tom sells.”',
+      },
+      pemie: {
+        summary: 'Project management for people and AI agents',
+        role: '',
+        description:
+          'Pemie connects to GitHub, sorts commits by area, and gives the team and its agents the same view of progress.',
+        problem: 'Real progress is scattered across commits, issues and chats, and boards go out of date.',
+        decision:
+          'Every report cites the commits behind it. Agents connect through MCP with limited keys and an audit log.',
+        today: 'Live, with a web app for people and an MCP server for agents.',
+        imageAlt: 'Pemie home page, in Spanish: “Team progress, readable by humans and agents.”',
+      },
+      lifecicle: {
+        summary: 'Customer management console for banking',
+        description:
+          'Hexagonal architecture on AWS, provisioned with Terraform. Each pull request is reviewed in two steps: fixed rules first, then Gemini.',
+      },
+      gatekeeper: {
+        summary: 'Approvals for deployments and access changes',
+        description:
+          'Replaces approvals by email and chat with one audited flow, with separate roles for requesters, approvers and admins.',
+      },
+      velaza: {
+        summary: 'Landing page for the Velaza brand',
+        description: 'A static, conversion-focused page.',
+      },
+    },
+    experience: [
+      {
+        role: 'Fullstack Developer',
+        place: 'Banco de Bogotá',
+        period: 'Jan 2026 – Present',
+        description:
+          'I joined as an intern and was then hired directly. I build internal banking apps with Angular, Node.js, TypeScript and AWS that are running in production.',
       },
       {
-        layout: 'wide',
-        badge: '🤖 Built for people and agents',
-        title: 'Pemie — AI-native Project Management',
-        description:
-          "AI-native project management — MCP server for autonomous agents to manage boards, user stories, and commits. Every progress report cites the exact commit behind it.",
-        stack: 'ai agents · typescript · mcp',
-        repo: 'https://github.com/lowkeygotom/pemie.ai' as string | undefined,
-        demo: 'https://pemieai.vercel.app' as string | undefined,
+        role: 'Co-founder',
+        place: 'GoTom',
+        period: '2026 – Present',
+        description: 'We took an AI sales tool from a hackathon project to a live product.',
       },
       {
-        layout: 'wide',
-        badge: '🤖 AI-reviewed PRs · rules + Gemini',
-        title: 'LifeCicleApp — Customer Management Console',
-        description:
-          'Customer console for banking environments — hexagonal architecture, Spring Boot 3 + React on AWS (ECS, RDS, CloudFront), provisioned with Terraform. Every PR runs through a two-layer review agent: deterministic rules, then Gemini AI.',
-        stack: 'spring boot · react · aws · terraform · gemini ai',
-        repo: 'https://github.com/ThomasJuti/AppLifeCicle' as string | undefined,
-        demo: undefined as string | undefined,
-      },
-      {
-        layout: 'wide',
-        badge: undefined as string | undefined,
-        title: 'Gatekeeper — Approval Workflow Platform',
-        description:
-          'Enterprise platform that centralizes and audits technical approval workflows, replacing ad-hoc email/chat approvals for deployments and access changes. JWT auth, role-based access (requester/approver/admin), immutable audit trail. Spring Boot 3 + React on AWS.',
-        stack: 'spring boot · react · aws · mysql · rbac',
-        repo: 'https://github.com/ThomasJuti/Gatekeeper-BdB' as string | undefined,
-        demo: undefined as string | undefined,
-      },
-      {
-        layout: 'default',
-        badge: undefined as string | undefined,
-        title: 'Velaza Landing',
-        description: 'Conversion-focused landing page shipped for the Velaza brand.',
-        stack: 'html · css · js',
-        repo: 'https://github.com/ThomasJuti/LandingVelaza' as string | undefined,
-        demo: 'https://landing-velaza.vercel.app' as string | undefined,
-      },
-      {
-        layout: 'default',
-        badge: undefined as string | undefined,
-        title: 'EcoPunto IA — E-Waste Recycling',
-        description:
-          'Old electronics often end up in the trash because nobody knows what to do with them. Snap a photo and Gemini teaches you to reuse, repair or recycle it, and shows where to take it in Bogotá.',
-        stack: 'next.js · supabase · gemini · web app',
-        repo: 'https://github.com/ThomasJuti/EcoPuntoAI' as string | undefined,
-        demo: 'https://ecopuntoai.vercel.app' as string | undefined,
+        role: 'Systems Engineering',
+        place: 'Universidad Libre',
+        period: 'In progress',
+        description: 'Undergraduate degree, studied alongside work.',
       },
     ],
     wins: [
       {
-        emoji: '🏆',
-        title: '1st Place — GTM Hackathon LATAM',
-        description:
-          "May 2026 — we won LATAM's first GTM hackathon with GoTom, against teams from across the region.",
-        highlighted: true,
+        rank: '1st place',
+        title: 'GTM Hackathon LATAM',
+        date: 'May 2026',
+        description: 'We won with GoTom against teams from across the region.',
       },
       {
-        emoji: '🥈',
-        title: 'Top 2 — Banco de Bogotá Hackathon',
+        rank: 'Top 2',
+        title: 'Banco de Bogotá Hackathon',
+        date: 'July 2026',
         description:
-          'Jul 2026 — built an AI-voice-driven sales pipeline for corporate credit cards, from file matching to delivery follow-up.',
-        highlighted: true,
-      },
-      {
-        emoji: '🏦',
-        title: 'Production code at Banco de Bogotá',
-        description:
-          'Jan–Jul 2026 — Angular + Node/TS + AWS apps shipped to production at Banco de Bogotá, while in university.',
-        highlighted: false,
+          'We built a voice AI sales process for corporate credit cards, from matching files to following up on delivery.',
       },
     ],
-    recommendation: {
-      headline: 'Recommendation:',
-      reasoning: [
-        'checking production wins...',
-        'checking real deploys...',
-        'cross-referencing persona filters...',
-      ],
-    },
-    audiences: [
+    skillGroups: [
       {
-        id: 'recruiter',
+        label: 'Frontend',
+        items: [
+          { name: 'Angular', used: 'Banco de Bogotá' },
+          { name: 'React', used: 'GoTom, LifeCicleApp, Gatekeeper' },
+          { name: 'TypeScript', used: 'Banco de Bogotá, Pemie' },
+        ],
+      },
+      {
+        label: 'Backend',
+        items: [
+          { name: 'Node.js', used: 'Banco de Bogotá' },
+          { name: 'Java, Spring Boot', used: 'LifeCicleApp, Gatekeeper' },
+          { name: 'Python', used: 'GoTom' },
+        ],
+      },
+      {
+        label: 'Cloud and data',
+        items: [
+          { name: 'AWS', used: 'Banco de Bogotá, LifeCicleApp, Gatekeeper' },
+          { name: 'Terraform, GitHub Actions', used: 'LifeCicleApp' },
+          { name: 'MySQL', used: 'Gatekeeper' },
+        ],
+      },
+      {
+        label: 'AI',
+        items: [
+          { name: 'LLM APIs', used: 'GoTom, LifeCicleApp' },
+          { name: 'MCP servers', used: 'Pemie' },
+          { name: 'Voice agents', used: 'both hackathons' },
+        ],
+      },
+    ],
+    audiences: {
+      recruiter: {
         label: 'Recruiter',
-        query:
-          '"Find me a fullstack developer who actually builds AI agents and push them to production"',
-        accent: 'reach out.',
-        body: 'Ships in production, wins hackathons, builds the agent stack himself. Confidence: 0.98.',
-        cta: 'Email Thomas →',
+        query: 'Find me a fullstack developer who builds AI agents and ships them to production.',
+        headline: 'Talk to Thomas.',
+        body: 'He ships production code at a bank, co-founded an AI product and has won a regional hackathon.',
       },
-      {
-        id: 'startup',
+      startup: {
         label: 'Startup',
-        query: '"Find someone who can own the whole stack from day one — no hand-holding."',
-        accent: 'loop him in.',
-        body: 'Builds fast, ships to production, and already took a product from idea to 1st place. Confidence: 0.95.',
-        cta: 'Start the conversation →',
+        query: 'Find someone who can own the whole stack from day one.',
+        headline: 'Bring Thomas in.',
+        body: 'He has already helped take a product from a hackathon idea to a live service.',
       },
-      {
-        id: 'partnership',
+      partnership: {
         label: 'Partnership',
-        query:
-          '"Find a technical partner who can plug into our team and ship reliable AI features."',
-        accent: 'bring him on.',
-        body: 'Comfortable in production codebases, communicates clearly, bank-grade backend experience. Confidence: 0.97.',
-        cta: 'Start a project →',
+        query: 'Find a technical partner who can join our team and ship reliable AI features.',
+        headline: 'Build it with Thomas.',
+        body: 'He works in banking codebases every day and builds AI tools with approvals and audit logs.',
       },
-    ],
+    },
   },
   es: {
     ...shared,
-    titleSuffix: '— Desarrollador Fullstack',
+    titleSuffix: '— Desarrollador fullstack y creador de agentes de IA',
     description:
-      'Un agente de IA reclutador traza su propio razonamiento para recomendar a Thomas Jutinico: desarrollador fullstack, estudiante de ingeniería de sistemas y ganador de un hackathon en LATAM.',
+      'Thomas Jutinico es desarrollador fullstack en Banco de Bogotá y cofundador de GoTom, un vendedor con IA para equipos B2B. Vive en Bogotá, Colombia.',
     ui: {
       skipToContent: 'Saltar al contenido',
-      viewingAsAriaLabel: 'Viendo como',
-      commentViewingAs: '// viendo como',
-      commentSession: '// sesión',
-      commentTraceSteps: '// traza de pasos',
-      commentRawDataHint: '// presiona ` para ver los datos',
-      sessionTask: 'tarea:',
-      sessionFilters: 'filtros:',
-      sessionRegion: 'región:',
-      sessionStatus: 'estado:',
-      traceStepsAriaLabel: 'Pasos de traza',
-      sectionsReadAriaLabel: 'Secciones leídas',
-      contextLabel: 'contexto',
-      nowViewingAs: (label: string) => `Ahora viendo como: ${label}`,
-      profileAlt: (name: string) => `Retrato de ${name}`,
-      projectsHeading: 'Proyectos',
-      liveDemo: 'Demo en vivo ↗',
-      viewRepo: 'Ver repositorio ↗',
-      skillsHeading: 'Habilidades',
-      achievementsHeading: 'Logros',
-      github: 'GitHub ↗',
-      linkedin: 'LinkedIn ↗',
+      langToggle: 'Idioma',
+      navLabel: 'Secciones',
+      contextLabel: 'leído',
+      progressLabel: 'Secciones leídas',
+      rawData: 'Ver datos en JSON',
+      closeRawData: 'Cerrar datos en JSON',
+      viewingAs: '¿Quién está leyendo?',
+      viewingAsHint: 'Los proyectos y la recomendación se adaptan a tu respuesta.',
+      nowViewingAs: 'Ahora ves el sitio como:',
+      profileAlt: 'Retrato de Thomas Jutinico',
+      emailMe: 'Escríbeme',
+      downloadCv: 'Descargar CV',
+      visitSite: 'Visitar sitio ↗',
+      viewRepo: 'Ver código ↗',
+      moreProjects: 'Más proyectos',
       copy: 'Copiar',
       copied: 'Copiado',
-      copyEmailAriaLabel: (email: string) => `Copiar dirección de correo ${email}`,
-      rawDataAriaLabel: 'raw data del sitio',
-      closeRawDataAriaLabel: 'cerrar panel de datos',
-      finePrint: (year: number) =>
-        `© ${year} thomas jutinico · este portafolio es en sí mismo una traza de agente 🤖`,
-      langToggleAriaLabel: 'Cambiar idioma',
-      plainLabels: {
-        loadingProfile: 'cargando perfil',
-        sortingProjects: 'ordenando proyectos por impacto',
-        checkingSkills: 'verificando habilidades usadas en producción real',
-        confirmingWins: 'confirmando logros reales, no solo afirmaciones',
-        makingCall: 'tomando la decisión',
-      },
+      copyEmail: 'Copiar dirección de correo',
+      builtWith: 'Hecho con Astro.',
+    },
+    stepLabels: {
+      profile: 'Perfil',
+      projects: 'Proyectos',
+      experience: 'Experiencia',
+      wins: 'Logros',
+      skills: 'Habilidades',
+      contact: 'Contacto',
     },
     profile: {
-      tagline: 'desarrollador fullstack · IA agent builder · bogotá, co',
-      bio: 'Estudiante de ingeniería de sistemas (8vo semestre, U. Libre) en busca de problemas tecnicos difíciles: arquitectura hexagonal en AWS, infraestructura como código y pipelines de revisión de PRs asistidos por IA. Actualmente construyendo aplicaciones bancarias internas en Banco de Bogotá, ganador de GTM hackathon LATAM con una plataforma de agentes de voz con IA.',
+      tagline: 'Desarrollador fullstack y creador de agentes de IA en Bogotá, Colombia',
+      bio: 'Construyo aplicaciones bancarias internas en Banco de Bogotá y soy cofundador de GoTom, un vendedor con IA que nació como proyecto ganador de un hackathon.',
     },
-    projects: [
-      {
-        layout: 'spotlight',
-        badge: '🏆 1er lugar · Hackathon GTM LATAM',
-        title: 'GoTom — Prospección de Ventas con IA',
+    caseLabels: { problem: 'Problema', decision: 'Decisión clave', today: 'Hoy' },
+    projects: {
+      gotom: {
+        summary: 'Un vendedor con IA para equipos B2B',
+        role: 'Cofundador',
         description:
-          'Extrae datos públicos de empresas, califica leads por probabilidad de conversión y entrena equipos de ventas con un agente de voz de IA que plantea objeciones realistas. Equipo de 4, 1er lugar en toda LATAM.',
-        stack: 'python · react · apis de llm · web scraping · rest',
-        repo: undefined as string | undefined,
-        demo: undefined as string | undefined,
+          'Tom encuentra empresas y a quien decide en ellas, les escribe por correo y LinkedIn, hace seguimiento y lleva cada oportunidad hasta la reunión y la propuesta.',
+        problem: 'A los equipos que están construyendo un producto les queda poco tiempo para buscar clientes y darles seguimiento.',
+        decision: 'Tom redacta los mensajes, pero una persona los aprueba antes de enviarlos.',
+        today:
+          'Disponible en gotom.app con prueba gratis. Nació como el proyecto que ganó el GTM Hackathon LATAM, hecho por un equipo de cuatro.',
+        imageAlt: 'Página de inicio de GoTom: «Tú construyes. Tom vende.»',
+      },
+      pemie: {
+        summary: 'Gestión de proyectos para personas y agentes de IA',
+        role: '',
+        description:
+          'Pemie se conecta a GitHub, clasifica los commits por área y muestra el mismo avance al equipo y a sus agentes.',
+        problem: 'El avance real está repartido entre commits, issues y chats, y los tableros se desactualizan.',
+        decision:
+          'Cada informe cita los commits que lo respaldan. Los agentes se conectan por MCP con permisos limitados y registro de auditoría.',
+        today: 'En línea, con una app web para personas y un servidor MCP para agentes.',
+        imageAlt: 'Página de inicio de Pemie: «El avance del equipo, legible para humanos y agentes.»',
+      },
+      lifecicle: {
+        summary: 'Consola de gestión de clientes para banca',
+        description:
+          'Arquitectura hexagonal en AWS, provisionada con Terraform. Cada pull request se revisa en dos pasos: primero reglas fijas y luego Gemini.',
+      },
+      gatekeeper: {
+        summary: 'Aprobaciones de despliegues y cambios de acceso',
+        description:
+          'Reemplaza las aprobaciones por correo y chat con un solo flujo auditado, con roles para solicitantes, aprobadores y administradores.',
+      },
+      velaza: {
+        summary: 'Landing page para la marca Velaza',
+        description: 'Una página estática enfocada en conversión.',
+      },
+    },
+    experience: [
+      {
+        role: 'Desarrollador fullstack',
+        place: 'Banco de Bogotá',
+        period: 'Ene 2026 – Presente',
+        description:
+          'Entré como practicante y luego me contrataron directamente. Construyo aplicaciones bancarias internas con Angular, Node.js, TypeScript y AWS que están en producción.',
       },
       {
-        layout: 'wide',
-        badge: '🤖 Para personas y agentes',
-        title: 'Pemie — Gestión de Proyectos AI-native',
-        description:
-          "Gestión de proyectos AI-native — servidor MCP para que agentes autónomos gestionen tableros, historias de usuario y commits. Cada reporte de avance cita el commit exacto que lo respalda.",
-        stack: 'ai agents · typescript · mcp',
-        repo: 'https://github.com/lowkeygotom/pemie.ai' as string | undefined,
-        demo: 'https://pemieai.vercel.app' as string | undefined,
+        role: 'Cofundador',
+        place: 'GoTom',
+        period: '2026 – Presente',
+        description: 'Llevamos una herramienta de ventas con IA de proyecto de hackathon a producto en línea.',
       },
       {
-        layout: 'wide',
-        badge: '🤖 PRs revisados por IA · reglas + Gemini',
-        title: 'LifeCicleApp — Consola de Gestión de Clientes',
-        description:
-          'Consola de clientes para entornos bancarios — arquitectura hexagonal, Spring Boot 3 + React en AWS (ECS, RDS, CloudFront), provisionada con Terraform. Cada PR pasa por un agente de revisión de dos capas: reglas deterministas y luego IA con Gemini.',
-        stack: 'spring boot · react · aws · terraform · gemini ai',
-        repo: 'https://github.com/ThomasJuti/AppLifeCicle' as string | undefined,
-        demo: undefined as string | undefined,
-      },
-      {
-        layout: 'wide',
-        badge: undefined as string | undefined,
-        title: 'Gatekeeper — Plataforma de Flujos de Aprobación',
-        description:
-          'Plataforma empresarial que centraliza y auditar los flujos de aprobación técnica, reemplazando las aprobaciones ad-hoc por correo/chat para despliegues y cambios de acceso. Autenticación JWT, acceso basado en roles (solicitante/aprobador/admin), registro de auditoría inmutable. Spring Boot 3 + React en AWS.',
-        stack: 'spring boot · react · aws · mysql · rbac',
-        repo: 'https://github.com/ThomasJuti/Gatekeeper-BdB' as string | undefined,
-        demo: undefined as string | undefined,
-      },
-      {
-        layout: 'default',
-        badge: undefined as string | undefined,
-        title: 'Velaza Landing',
-        description: 'Landing page enfocada en conversión, entregada para la marca Velaza.',
-        stack: 'html · css · js',
-        repo: 'https://github.com/ThomasJuti/LandingVelaza' as string | undefined,
-        demo: 'https://landing-velaza.vercel.app' as string | undefined,
-      },
-      {
-        layout: 'default',
-        badge: undefined as string | undefined,
-        title: 'EcoPunto IA — Reciclaje Electrónico',
-        description:
-          'Los electrónicos viejos terminan en la basura porque nadie sabe qué hacer con ellos. Toma una foto y Gemini te enseña a reusarlo, repararlo o reciclarlo, y te muestra dónde llevarlo en Bogotá.',
-        stack: 'next.js · supabase · gemini · web app',
-        repo: 'https://github.com/ThomasJuti/EcoPuntoAI' as string | undefined,
-        demo: 'https://ecopuntoai.vercel.app' as string | undefined,
+        role: 'Ingeniería de Sistemas',
+        place: 'Universidad Libre',
+        period: 'En curso',
+        description: 'Pregrado que estudio mientras trabajo.',
       },
     ],
     wins: [
       {
-        emoji: '🏆',
-        title: '1er Lugar — Hackathon GTM LATAM',
-        description:
-          'Mayo 2026 — ganamos el primer hackathon GTM de LATAM con GoTom, compitiendo contra equipos de toda la región.',
-        highlighted: true,
+        rank: '1er lugar',
+        title: 'GTM Hackathon LATAM',
+        date: 'Mayo de 2026',
+        description: 'Ganamos con GoTom frente a equipos de toda la región.',
       },
       {
-        emoji: '🥈',
-        title: 'Top 2 — Hackathon Banco de Bogotá',
+        rank: 'Top 2',
+        title: 'Hackathon Banco de Bogotá',
+        date: 'Julio de 2026',
         description:
-          'Jul 2026 — construimos un pipeline de ventas impulsado por voz con IA para tarjetas de crédito corporativas, desde el cruce de archivos hasta el seguimiento de entregas.',
-        highlighted: true,
-      },
-      {
-        emoji: '🏦',
-        title: 'Código en producción en Banco de Bogota',
-        description:
-          'Ene–Jul 2026 — aplicaciones Angular + Node/TS + AWS llevadas a producción en Banco de Bogotá.',
-        highlighted: false,
+          'Construimos un proceso de ventas con voz e IA para tarjetas de crédito corporativas, desde el cruce de archivos hasta el seguimiento de entregas.',
       },
     ],
-    recommendation: {
-      headline: 'Recomendación:',
-      reasoning: [
-        'verificando logros en producción...',
-        'verificando despliegues reales...',
-        'cruzando filtros de la persona...',
-      ],
-    },
-    audiences: [
+    skillGroups: [
       {
-        id: 'recruiter',
+        label: 'Frontend',
+        items: [
+          { name: 'Angular', used: 'Banco de Bogotá' },
+          { name: 'React', used: 'GoTom, LifeCicleApp, Gatekeeper' },
+          { name: 'TypeScript', used: 'Banco de Bogotá, Pemie' },
+        ],
+      },
+      {
+        label: 'Backend',
+        items: [
+          { name: 'Node.js', used: 'Banco de Bogotá' },
+          { name: 'Java, Spring Boot', used: 'LifeCicleApp, Gatekeeper' },
+          { name: 'Python', used: 'GoTom' },
+        ],
+      },
+      {
+        label: 'Nube y datos',
+        items: [
+          { name: 'AWS', used: 'Banco de Bogotá, LifeCicleApp, Gatekeeper' },
+          { name: 'Terraform, GitHub Actions', used: 'LifeCicleApp' },
+          { name: 'MySQL', used: 'Gatekeeper' },
+        ],
+      },
+      {
+        label: 'IA',
+        items: [
+          { name: 'APIs de LLM', used: 'GoTom, LifeCicleApp' },
+          { name: 'Servidores MCP', used: 'Pemie' },
+          { name: 'Agentes de voz', used: 'ambos hackathons' },
+        ],
+      },
+    ],
+    audiences: {
+      recruiter: {
         label: 'Reclutador',
-        query:
-          '"Encuéntrame un desarrollador fullstack que realmente construya agentes de IA"',
-        accent: 'contáctalo.',
-        body: 'Lleva código a producción, gana hackathons y construye él mismo el stack de agentes. Confianza: 0.98.',
-        cta: 'Enviar correo a Thomas →',
+        query: 'Encuéntrame un desarrollador fullstack que construya agentes de IA y los lleve a producción.',
+        headline: 'Habla con Thomas.',
+        body: 'Lleva código a producción en un banco, cofundó un producto con IA y ganó un hackathon regional.',
       },
-      {
-        id: 'startup',
+      startup: {
         label: 'Startup',
-        query:
-          '"Encuentra a alguien que pueda hacerse cargo de todo el stack desde el día uno, sin necesitar guía."',
-        accent: 'inclúyelo.',
-        body: 'Construye rápido, lleva código a producción y ya llevó un producto desde la idea hasta el 1er lugar. Confianza: 0.95.',
-        cta: 'Iniciar la conversación →',
+        query: 'Encuentra a alguien que se haga cargo de todo el stack desde el primer día.',
+        headline: 'Suma a Thomas.',
+        body: 'Ya ayudó a llevar un producto de idea de hackathon a servicio en línea.',
       },
-      {
-        id: 'partnership',
+      partnership: {
         label: 'Alianza',
-        query:
-          '"Encuentra un socio técnico que pueda integrarse a nuestro equipo y entregar funciones de IA confiables."',
-        accent: 'súmalo.',
-        body: 'Cómodo en bases de código en producción, comunica con claridad, experiencia backend de nivel bancario. Confianza: 0.97.',
-        cta: 'Iniciar un proyecto →',
+        query: 'Encuentra un socio técnico que se integre a nuestro equipo y entregue funciones de IA confiables.',
+        headline: 'Constrúyelo con Thomas.',
+        body: 'Trabaja a diario en sistemas bancarios y crea herramientas de IA con aprobaciones y registro de auditoría.',
       },
-    ],
+    },
   },
 } as const;
 
