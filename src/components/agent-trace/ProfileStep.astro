@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import profileImage from '../../assets/profile.jpg';
 import { content } from '../../i18n/content';
+import BrandIcon from './BrandIcon.astro';
 
 const { site, profile, ui } = content.en;
 ---
@@ -14,8 +15,14 @@ const { site, profile, ui } = content.en;
     <div class="actions">
       <a class="btn primary" href={`mailto:${site.email}`} data-i18n="ui.emailMe">{ui.emailMe}</a>
       {site.cv && <a class="btn" href={site.cv} download data-i18n="ui.downloadCv">{ui.downloadCv}</a>}
-      <a class="btn" href={site.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
-      <a class="btn" href={site.github} target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a class="btn" href={site.linkedin} target="_blank" rel="noopener noreferrer">
+        <BrandIcon name="linkedin" />
+        LinkedIn
+      </a>
+      <a class="btn" href={site.github} target="_blank" rel="noopener noreferrer">
+        <BrandIcon name="github" />
+        GitHub
+      </a>
     </div>
   </div>
   <Image
