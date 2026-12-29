@@ -25,7 +25,13 @@ const images = { gotom, pemie };
 <style>
   .featured {
     display: grid;
-    gap: 48px;
+    gap: 80px;
+  }
+
+  @media (max-width: 640px) {
+    .featured {
+      gap: 56px;
+    }
   }
 
   .more {
