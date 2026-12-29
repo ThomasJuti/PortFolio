@@ -8,20 +8,18 @@
   --color-bg: #000000;
   --color-surface: #0a0810;
   --color-surface-alt: #120e1a;
-  --color-surface-gradient: linear-gradient(135deg, #161221, #0a0810);
   --color-border: #1d1826;
   --color-border-strong: #2b2338;
   --color-text: #e9e5f2;
   --color-text-muted: #b3aac6;
   --color-text-dim: #8f86a3;
-  --color-text-faint: #7a7390;
   --color-accent: #c9a8ff;
   --color-accent-hover: #e2d1ff;
   --color-on-accent: #000000;
   --color-success: #7ee787;
 
-  --sidebar-width: 300px;
-  --content-max: 980px;
+  --sidebar-width: 272px;
+  --content-max: 1120px;
   --gutter: clamp(20px, 5vw, 56px);
 
   color-scheme: dark;
@@ -33,6 +31,7 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 32px;
   font-size: 115%;
 }
 
@@ -82,35 +81,62 @@ img {
   top: 12px;
 }
 
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
-@keyframes blink {
-  0%,
-  49% {
-    opacity: 1;
-  }
-  50%,
-  100% {
-    opacity: 0;
-  }
+.step {
+  margin-bottom: 104px;
 }
 
-@keyframes pulse {
-  0%,
-  100% {
-    opacity: 0.4;
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 24px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 8px;
+  color: var(--color-text);
+  font: 500 16px var(--font-sans);
+}
+
+.btn:hover {
+  border-color: var(--color-accent);
+}
+
+.btn.primary {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-weight: 700;
+}
+
+.btn.primary:hover {
+  background: var(--color-accent-hover);
+}
+
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font: 500 15px var(--font-sans);
+  white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+  html {
+    scroll-padding-top: 124px;
   }
-  50% {
-    opacity: 1;
+
+  .step {
+    margin-bottom: 72px;
   }
 }
 
