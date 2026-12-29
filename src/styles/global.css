@@ -18,7 +18,7 @@
   --color-on-accent: #000000;
   --color-success: #7ee787;
 
-  --sidebar-width: 272px;
+  --sidebar-width: 200px;
   --content-max: 1120px;
   --gutter: clamp(20px, 5vw, 56px);
 

@@ -14,7 +14,6 @@ const shared = {
     // Put the PDF in public/ and set its path here (e.g. '/cv.pdf') to show the CV button.
     cv: undefined as string | undefined,
   },
-  agent: { name: 'match-copilot' },
   // `order` sorts the projects for each reader. The two featured ones always go first.
   audienceMeta: [
     {
@@ -96,8 +95,6 @@ export const content = {
       skipToContent: 'Skip to content',
       langToggle: 'Language',
       navLabel: 'Sections',
-      contextLabel: 'read',
-      progressLabel: 'Sections read',
       rawData: 'View raw data',
       closeRawData: 'Close raw data',
       viewingAs: 'Who is reading?',
@@ -265,8 +262,6 @@ export const content = {
       skipToContent: 'Saltar al contenido',
       langToggle: 'Idioma',
       navLabel: 'Secciones',
-      contextLabel: 'leído',
-      progressLabel: 'Secciones leídas',
       rawData: 'Ver datos en JSON',
       closeRawData: 'Cerrar datos en JSON',
       viewingAs: '¿Quién está leyendo?',

@@ -2,96 +2,106 @@
 import { content } from '../../i18n/content';
 import LanguageToggle from './LanguageToggle.astro';
 
-const { agent, steps, stepLabels, ui } = content.en;
-const initialPct = Math.round(100 / steps.length);
+const { site, steps, stepLabels, ui } = content.en;
+const shortCall = (call: string) => call.replace(/\(.*/, '()');
 ---
 
 <header class="sidebar">
-  <div class="top">
-    <span class="agent-name">{agent.name}</span>
-    <LanguageToggle />
+  <a class="name" href="#profile">{site.name}</a>
+
+  <div class="trace">
+    <nav aria-label={ui.navLabel} data-i18n-attr="aria-label:ui.navLabel" id="section-nav">
+      <ol style={`--steps: ${steps.length}`}>
+        {
+          steps.map((step, index) => (
+            <li>
+              <a
+                href={`#${step.id}`}
+                data-call={shortCall(step.call)}
+                data-state={index === 0 ? 'current' : 'pending'}
+                aria-current={index === 0 ? 'true' : undefined}
+              >
+                <svg class="node" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+                  <circle cx="8" cy="8" r="3.5" />
+                  <path d="M4 8.4l2.7 2.7L12 5.6" />
+                </svg>
+                <span data-i18n={`stepLabels.${step.id}`}>{stepLabels[step.id]}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+    </nav>
+    <p class="live" aria-hidden="true"><span id="live-call">{shortCall(steps[0].call)}</span></p>
   </div>
 
-  <nav aria-label={ui.navLabel} data-i18n-attr="aria-label:ui.navLabel" id="section-nav">
-    <ol>
-      {
-        steps.map((step) => (
-          <li>
-            <a href={`#${step.id}`}>
-              <span data-i18n={`stepLabels.${step.id}`}>{stepLabels[step.id]}</span>
-              <code aria-hidden="true">{step.call.replace(/\(.*/, '()')}</code>
-            </a>
-          </li>
-        ))
-      }
-    </ol>
-  </nav>
-
-  <div class="extras">
-    <p class="progress-label" aria-hidden="true">
-      <span id="context-count">{initialPct}%</span> <span data-i18n="ui.contextLabel">{ui.contextLabel}</span>
-    </p>
-    <div
-      class="track"
-      id="context-track"
-      role="progressbar"
-      aria-label={ui.progressLabel}
-      data-i18n-attr="aria-label:ui.progressLabel"
-      aria-valuemin="0"
-      aria-valuemax="100"
-      aria-valuenow={initialPct}
-    >
-      <div class="fill" id="context-fill" style={`width: ${initialPct}%`}></div>
-    </div>
-    <button type="button" class="raw" id="raw-panel-open" data-i18n="ui.rawData">{ui.rawData}</button>
-  </div>
+  <LanguageToggle />
 </header>
 
 <script>
   const nav = document.getElementById('section-nav');
+  const list = nav?.querySelector('ol');
+  const live = document.getElementById('live-call');
   const links = Array.from(nav?.querySelectorAll<HTMLAnchorElement>('a') ?? []);
-  const fill = document.getElementById('context-fill');
-  const count = document.getElementById('context-count');
-  const track = document.getElementById('context-track');
-  let furthest = 0;
+  const sections = links.map((link) => document.getElementById(link.hash.slice(1)));
+  const last = links.length - 1;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const TYPE_SPEED_MS = 28;
+
+  let active = 0;
+  let queued = false;
+  let typing: number | undefined;
+
+  function typeCall(text: string) {
+    if (!live) return;
+    window.clearInterval(typing);
+    if (reducedMotion.matches) {
+      live.textContent = text;
+      return;
+    }
+    let length = 0;
+    live.textContent = '';
+    typing = window.setInterval(() => {
+      length += 1;
+      live.textContent = text.slice(0, length);
+      if (length >= text.length) window.clearInterval(typing);
+    }, TYPE_SPEED_MS);
+  }
 
   function setActive(index: number) {
+    active = index;
     links.forEach((link, i) => {
+      link.dataset.state = i < index ? 'done' : i === index ? 'current' : 'pending';
       if (i === index) link.setAttribute('aria-current', 'true');
       else link.removeAttribute('aria-current');
     });
+    typeCall(links[index].dataset.call ?? '');
 
     // Keep the current section visible in the scrolling mobile bar.
     const link = links[index];
     if (nav && nav.scrollWidth > nav.clientWidth) {
       nav.scrollTo({ left: link.offsetLeft - (nav.clientWidth - link.offsetWidth) / 2 });
     }
-
-    if (index <= furthest) return;
-    furthest = index;
-    const pct = Math.round(((index + 1) / links.length) * 100);
-    if (fill) fill.style.width = `${pct}%`;
-    if (count) count.textContent = `${pct}%`;
-    track?.setAttribute('aria-valuenow', String(pct));
   }
-
-  const sections = links.map((link) => document.getElementById(link.hash.slice(1)));
-  let active = -1;
-  let queued = false;
 
   // The active section is the last one whose top has passed the upper third of
   // the window. The last section can be too short to get there, so reaching the
-  // bottom of the page always selects it.
+  // bottom of the page always selects it. The thread fills continuously between
+  // one section and the next.
   function update() {
     queued = false;
-    const atBottom = window.scrollY > 0 && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
     const line = window.innerHeight * 0.33;
-    const index = atBottom
-      ? sections.length - 1
-      : Math.max(0, sections.findLastIndex((el) => el !== null && el.getBoundingClientRect().top <= line));
-    if (index === active) return;
-    active = index;
-    setActive(index);
+    const atBottom =
+      window.scrollY > 0 && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+    const tops = sections.map((el) => el?.getBoundingClientRect().top ?? Infinity);
+    const index = atBottom ? last : Math.max(0, tops.findLastIndex((top) => top <= line));
+
+    let fraction = 0;
+    if (index < last && window.scrollY > 0) {
+      fraction = Math.min(1, Math.max(0, (line - tops[index]) / (tops[index + 1] - tops[index])));
+    }
+    list?.style.setProperty('--progress', String((index + fraction) / last));
+    if (index !== active) setActive(index);
   }
 
   function queueUpdate() {
@@ -107,6 +117,7 @@ const initialPct = Math.round(100 / steps.length);
 
 <style>
   .sidebar {
+    --row: 40px;
     position: sticky;
     top: 0;
     z-index: 10;
@@ -114,107 +125,170 @@ const initialPct = Math.round(100 / steps.length);
     overflow-y: auto;
     display: flex;
     flex-direction: column;
+    justify-content: space-between;
     gap: 32px;
-    padding: 28px 20px;
-    border-right: 1px solid var(--color-border);
+    padding: 32px 16px 24px 28px;
     background: var(--color-bg);
   }
 
-  .top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding-left: 12px;
+  .name {
+    color: var(--color-text);
+    font: 700 16px/1.2 var(--font-sans);
+    transition:
+      opacity 0.3s,
+      visibility 0.3s;
   }
 
-  .agent-name {
-    font-size: 14px;
-    color: var(--color-text-muted);
-  }
-
-  nav {
-    position: relative;
+  /* The page title already shows the name while the profile is on screen. */
+  .sidebar:has(li:first-child [data-state='current']) .name {
+    opacity: 0;
+    visibility: hidden;
   }
 
   ol {
-    display: grid;
-    gap: 4px;
+    position: relative;
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  nav a {
-    display: block;
-    padding: 9px 12px;
-    border-radius: 8px;
-    color: var(--color-text-muted);
-    font: 500 16px/1.3 var(--font-sans);
+  /* The thread: a faint track, and the part already read drawn over it. */
+  ol::before,
+  ol::after {
+    content: '';
+    position: absolute;
+    left: 7.5px;
+    top: calc(var(--row) / 2);
+    width: 1px;
+    height: calc((var(--steps) - 1) * var(--row));
+    background: var(--color-border-strong);
   }
 
-  nav code {
-    display: block;
-    margin-top: 2px;
+  ol::after {
+    background: var(--color-accent);
+    transform: scaleY(var(--progress, 0));
+    transform-origin: top;
+    transition: transform 0.25s ease-out;
+  }
+
+  nav a {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    height: var(--row);
     color: var(--color-text-dim);
-    font: 400 13px var(--font-mono);
+    font: 500 15px var(--font-sans);
+    transition: color 0.2s;
   }
 
   nav a:hover,
-  nav a[aria-current] {
-    background: var(--color-surface-alt);
+  nav a[data-state='current'] {
     color: var(--color-text);
   }
 
-  .extras {
-    margin-top: auto;
-    padding: 0 12px;
+  /* The background hides the thread behind each node. */
+  .node {
+    flex: none;
+    border-radius: 50%;
+    background: var(--color-bg);
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
 
-  .progress-label {
-    margin: 0 0 8px;
-    font: 400 14px var(--font-sans);
-    color: var(--color-text-muted);
+  .node circle {
+    fill: var(--color-bg);
+    stroke: var(--color-text-dim);
+    transform-origin: center;
+    transition:
+      fill 0.25s,
+      stroke 0.25s,
+      transform 0.25s;
   }
 
-  .track {
-    height: 4px;
-    border-radius: 2px;
-    background: var(--color-border-strong);
-    overflow: hidden;
+  .node path {
+    stroke: var(--color-accent);
+    stroke-width: 1.5;
+    stroke-dasharray: 12;
+    stroke-dashoffset: 12;
+    opacity: 0;
+    transition: stroke-dashoffset 0.35s ease-out;
   }
 
-  .fill {
-    height: 100%;
-    background: var(--color-text-muted);
-    transition: width 0.4s ease;
+  [data-state='current'] .node circle {
+    fill: var(--color-accent);
+    stroke: var(--color-accent);
   }
 
-  .raw {
-    min-height: 44px;
-    margin-top: 8px;
-    padding: 0;
-    border: 0;
-    background: transparent;
-    color: var(--color-accent);
-    font: 500 15px var(--font-sans);
-    cursor: pointer;
+  [data-state='done'] .node circle {
+    transform: scale(0);
+  }
+
+  [data-state='done'] .node path {
+    opacity: 1;
+    stroke-dashoffset: 0;
+  }
+
+  .live {
+    min-height: 20px;
+    margin: 20px 0 0 30px;
+    color: var(--color-text-dim);
+    font-size: 13px;
+    line-height: 20px;
+    white-space: nowrap;
+  }
+
+  .live::after {
+    content: '';
+    display: inline-block;
+    width: 6px;
+    height: 13px;
+    margin-left: 3px;
+    vertical-align: -2px;
+    background: var(--color-text-dim);
+    animation: caret 1.2s step-end infinite;
+  }
+
+  @keyframes caret {
+    50% {
+      opacity: 0;
+    }
+  }
+
+  .sidebar :global(.lang-toggle) {
+    margin-left: -12px;
   }
 
   @media (max-width: 900px) {
     .sidebar {
-      height: auto;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
       gap: 0;
+      height: auto;
       padding: 4px 0 0;
       overflow: visible;
-      border-right: 0;
       border-bottom: 1px solid var(--color-border);
     }
 
-    .top {
-      padding: 0 var(--gutter);
+    .name {
+      padding: 12px var(--gutter);
+    }
+
+    .sidebar :global(.lang-toggle) {
+      grid-area: 1 / 2;
+      margin: 0 calc(var(--gutter) - 12px) 0 0;
+    }
+
+    .trace {
+      grid-column: 1 / -1;
+      min-width: 0;
     }
 
     nav {
+      position: relative;
       overflow-x: auto;
       scrollbar-width: none;
     }
@@ -226,25 +300,19 @@ const initialPct = Math.round(100 / steps.length);
     }
 
     nav a {
-      display: flex;
-      align-items: center;
-      min-height: 44px;
+      height: 44px;
       padding: 0 12px;
       white-space: nowrap;
     }
 
-    nav a:hover,
-    nav a[aria-current] {
-      background: transparent;
+    nav a[data-state='current'] {
+      box-shadow: inset 0 -2px var(--color-accent);
     }
 
-    nav a[aria-current] {
-      box-shadow: inset 0 -2px var(--color-text);
-      border-radius: 0;
-    }
-
-    nav code,
-    .extras {
+    ol::before,
+    ol::after,
+    .node,
+    .live {
       display: none;
     }
   }
